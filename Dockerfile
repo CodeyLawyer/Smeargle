@@ -4,7 +4,7 @@
 #   test               same code plus pytest (CI only; never deployed)
 # No secrets are baked in: configuration comes from env files at run time.
 
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
 RUN python -m venv /opt/venv
@@ -16,7 +16,7 @@ RUN python -c "import tomllib; print(*tomllib.load(open('pyproject.toml','rb'))[
 COPY smeargle ./smeargle
 RUN pip install --no-deps .
 
-FROM python:3.12-slim AS base
+FROM python:3.15-slim AS base
 ENV PATH="/opt/venv/bin:$PATH" PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     SMEARGLE_DATA_DIR=/data PORT=8000
 RUN useradd --system --uid 10001 --no-create-home app \
