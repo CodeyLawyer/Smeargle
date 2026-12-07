@@ -1,0 +1,16 @@
+.git/
+.venv/
+.superpowers/
+.github/
+docs/
+data/
+*.db
+.env
+.env.*
+!.env.example
+!.env.server.example
+!.env.crawler.example
+__pycache__/
+.pytest_cache/
+*.egg-info/
+keys/

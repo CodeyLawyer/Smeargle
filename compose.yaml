@@ -1,0 +1,57 @@
+# Smeargle: MCP server + crawler sharing one SQLite volume, behind the shared edge Caddy.
+# Edge host conventions: explicit project name, external network `edge`,
+# no published ports, mem_limit + cpus, log rotation, hardened containers, secrets in env files.
+# Disk budget: 2 GB for the volume (see deploy/DEPLOY.md).
+#
+#   docker compose up -d --no-build      # normally via deploy/deploy.sh
+#   docker compose run --rm crawler python -m smeargle.crawler   # manual single run
+name: smeargle
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  tmpfs: ["/tmp:noexec,nosuid,size=64m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "3"}
+
+services:
+  server:
+    <<: *hardening
+    build: {context: ., target: server}
+    image: smeargle:latest
+    env_file: .env.server          # crawler contact is not needed here
+    mem_limit: 256m
+    cpus: 0.5
+    volumes:
+      # Read-write mount is needed even for a read-only reader: SQLite in WAL mode writes the
+      # -shm file. The process opens the database itself read-only (Store(read_only=True)).
+      - smeargle-data:/data
+      # Key file directory, read-only, server only (host: /opt/smeargle/keys, owner 10001, mode 700, keys.json mode 600).
+      - ./keys:/keys:ro
+    networks:
+      default: {}
+      edge:
+        aliases: [smeargle]        # Caddy: reverse_proxy smeargle:8000
+
+  crawler:
+    <<: *hardening
+    build: {context: ., target: crawler}
+    image: smeargle-crawler:latest
+    command: ["python", "-m", "smeargle.crawler", "--loop"]
+    env_file: .env.crawler         # crawler contact lives only here
+    healthcheck:
+      disable: true
+    mem_limit: 768m
+    cpus: 0.5
+    volumes:
+      - smeargle-data:/data
+
+volumes:
+  smeargle-data:
+
+networks:
+  edge:
+    external: true

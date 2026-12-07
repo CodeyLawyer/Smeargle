@@ -1,0 +1,70 @@
+# Smeargle (IGE decisions MCP server) behind the shared edge Caddy of the host.
+# TEMPLATE, handed to the owner; the edge configuration is NOT modified by this repo.
+#
+# NOT LOADED as is: the edge imports `sites/*.caddy`, this file ends `.caddy.example`.
+# The hostname is an OPEN decision of the owner: `smeargle.example.invalid` is a placeholder.
+#
+# To go live (in this order):
+#   1. DNS: an `A` record for the chosen hostname -> host IPv4, no proxying (DNS only, never proxied).
+#   2. Start the stack: cd /opt/smeargle && deploy/deploy.sh
+#   3. cp smeargle.caddy.example <edge dir>/sites/smeargle.caddy and write the real hostname below.
+#   4. From <edge dir>: docker compose exec caddy caddy validate --config /etc/caddy/Caddyfile
+#      then: docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile  (reload, never restart)
+#   5. Log check (see deploy/DEPLOY.md): send a request with a probe key and confirm that it is
+#      NOT in /var/log/caddy/smeargle.access.log.
+#   6. Add the data register line and the site to the host operations documentation; add the landing link last.
+#
+# Per-IP limits are Caddy's job: the app only limits per user (API key) and counts failed
+# auth globally. Zone names are global to the Caddy instance, hence the `smeargle_` prefix.
+# The numbers are starting values, to be tuned against the access log.
+# The app takes the client IP from X-Forwarded-For (uvicorn --proxy-headers); safe only because
+# no port is published and DNS is not proxied.
+
+smeargle.example.invalid {
+	encode zstd gzip
+
+	import hardening
+
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# The MCP body is small JSON; a key holder must not be able to push megabytes at a 256m process.
+	request_body {
+		max_size 1MB
+	}
+
+	rate_limit {
+		# Every request, per IP: MCP clients send several requests per tool call.
+		zone smeargle_requests {
+			key    {remote_host}
+			events 120
+			window 1m
+		}
+		# Flood protection: the whole site, all callers together.
+		zone smeargle_global {
+			key    static
+			events 1200
+			window 1m
+		}
+	}
+
+	# Service alias on the shared `edge` network (compose.yaml, service `server`).
+	reverse_proxy smeargle:8000 {
+		transport http {
+			dial_timeout            5s
+			response_header_timeout 60s
+		}
+	}
+
+	log {
+		output file /var/log/caddy/smeargle.access.log {
+			roll_size     10MB
+			roll_keep     5
+			roll_keep_for 720h
+		}
+		# The API key travels in the x-api-key header: never write it to the log.
+		format filter {
+			wrap json
+			request>headers>X-Api-Key delete
+		}
+	}
+}

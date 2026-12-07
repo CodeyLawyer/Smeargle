@@ -1,0 +1,5 @@
+*.pdf binary
+tests/fixtures/*.html -text
+*.sh text eol=lf
+Dockerfile text eol=lf
+compose.yaml text eol=lf

@@ -1,0 +1,22 @@
+.env
+*.db
+data/
+.venv/
+__pycache__/
+.pytest_cache/
+.superpowers/
+*.egg-info/
+build/
+dist/
+.env.*
+!.env.example
+.claude/settings.local.json
+!.env.server.example
+!.env.crawler.example
+keys/
+
+# Audit output (mcp-audit-skill); may contain hostnames, paths, config excerpts
+audits/
+
+# Operator notes that name private infrastructure (never commit)
+*.local.md

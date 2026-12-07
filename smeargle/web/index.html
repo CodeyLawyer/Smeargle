@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Smeargle – Anleitung</title>
+<style>
+  :root {
+    --bg: #f8f6f3; --card: #ffffff; --text: #231f1c; --muted: #5f5750; --line: #e3ddd6;
+    --accent: #a33a17; --code-bg: #f1ece6; --warn-bg: #fff3dc; --warn-line: #d9a93f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17140f; --card: #211d18; --text: #ece7e1; --muted: #a79d93; --line: #35302a;
+      --accent: #f2a07c; --code-bg: #2c2721; --warn-bg: #2e2612; --warn-line: #7d6420;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 0 0 10px; padding-left: 10px; border-left: 4px solid var(--accent); }
+  h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+  p, ul, ol { margin: 0 0 10px; }
+  .lead { color: var(--muted); margin-bottom: 20px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+            padding: 18px 18px 10px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: .95rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top;
+           overflow-wrap: anywhere; }
+  th { color: var(--muted); font-weight: 600; width: 34%; }
+  thead th { color: var(--text); border-bottom: 2px solid var(--accent); }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .9em; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; margin: 0 0 12px; }
+  pre code { background: none; padding: 0; }
+  .note { background: var(--warn-bg); border: 1px solid var(--warn-line); border-left-width: 5px;
+          border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  li { margin-bottom: 4px; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  @media (max-width: 520px) {
+    main { padding: 16px 10px 48px; }
+    section { padding: 14px 12px 6px; }
+    table, tbody, tr, th, td { display: block; width: 100%; }
+    thead { display: none; }
+    tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    th, td { border-bottom: 0; padding: 2px 8px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Smeargle</h1>
+  <p class="lead">Ein MCP-Server für die Recherche in öffentlichen Entscheiden und Richtlinien des
+  Eidgenössischen Instituts für Geistiges Eigentum (IGE).</p>
+
+  <section>
+    <h2>Was ist das?</h2>
+    <p>Ein KI-Assistent (zum Beispiel in Microsoft Copilot Studio) kann über diesen Server in den
+    Entscheiden und Richtlinien des IGE <strong>suchen</strong> und sie <strong>lesen</strong>. Der Server
+    liefert Textauszüge mit Link zum Original. Die Antwort formuliert der Assistent.</p>
+  </section>
+
+  <section>
+    <h2>Quellen</h2>
+    <ul>
+      <li><strong>Löschungsentscheide</strong> wegen Nichtgebrauchs (ige.ch).</li>
+      <li><strong>Widerspruchsentscheide</strong> in Deutsch, Französisch und Italienisch (ph.ige.ch).
+        Ob ein Entscheid rechtskräftig ist, ist nicht bekannt.</li>
+      <li><strong>Richtlinien</strong> für Marken, Patente und Designs (nur Deutsch), mit Angabe der Ausgabe.</li>
+    </ul>
+    <p>Nicht enthalten: die <strong>Markenprüfung</strong> (Leitentscheide und Prüfungsregeln) ist nicht
+    Teil der ersten Version. Der Bestand wird wöchentlich aktualisiert; den aktuellen Stand zeigt
+    <a href="/status"><code>/status</code></a>, die Ausgabe der Richtlinien das Tool <code>sources_overview</code>.</p>
+  </section>
+
+  <section>
+    <h2>Verbindungsdaten</h2>
+    <table>
+      <tr><th scope="row">Server-URL</th><td><code>__MCP_URL__</code></td></tr>
+      <tr><th scope="row">Protokoll</th><td>MCP, Transport «Streamable HTTP»</td></tr>
+      <tr><th scope="row">Authentifizierung</th><td>API-Key im Header <code>x-api-key</code></td></tr>
+      <tr><th scope="row">API-Key</th><td>Erhältst du vom Betreiber. Wie ein Passwort behandeln: nicht in Chats,
+        E-Mails oder Dokumente kopieren.</td></tr>
+      <tr><th scope="row">Gesundheitscheck</th><td><a href="/health"><code>/health</code></a></td></tr>
+      <tr><th scope="row">Status des Index</th><td><a href="/status"><code>/status</code></a> (Zustand der
+        wöchentlichen Aktualisierung, ohne Key abrufbar)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Anschliessen</h2>
+
+    <h3>Microsoft Copilot Studio</h3>
+    <ol>
+      <li>Agent öffnen, <em>Tools</em> &rarr; <em>Tool hinzufügen</em> &rarr; <em>Model Context Protocol</em>
+        (die Bezeichnungen können je nach Version abweichen).</li>
+      <li>Name und Beschreibung eingeben, zum Beispiel «Smeargle: IGE-Entscheide und Richtlinien».</li>
+      <li>Server-URL: <code>__MCP_URL__</code></li>
+      <li>Authentifizierung: <em>API-Schlüssel</em>, Typ <em>Header</em>, Name <code>x-api-key</code>,
+        Wert: dein API-Key.</li>
+      <li>Verbindung erstellen und die Tools dem Agenten hinzufügen. Wenn später Tools dazukommen:
+        die Verbindung aktualisieren.</li>
+    </ol>
+
+    <h3>Claude (claude.ai im Browser)</h3>
+    <ol>
+      <li>Persönliches Konto (Free, Pro, Max): <em>Anpassen</em> &rarr; <em>Connectors</em> &rarr;
+        <em>Hinzufügen</em> &rarr; <em>Benutzerdefinierten Connector hinzufügen</em>.
+        Team oder Enterprise: Das richtet ein Owner der Organisation unter
+        <em>Organisationseinstellungen</em> &rarr; <em>Connectors</em> ein.</li>
+      <li>Server-URL: <code>__MCP_URL__</code>, einen Namen vergeben, <em>Weiter</em>.</li>
+      <li>Anmeldung: <em>API-Schlüssel</em> wählen, den Key eintragen und bei <em>Senden als</em> den Header
+        <code>x-api-key</code> wählen. Gibt es diese Auswahl nicht: <em>Keine Anmeldung</em> wählen und den Key
+        unter <em>Anfrage-Header</em> (<em>Request headers</em>) als <code>x-api-key</code> eintragen,
+        gegebenenfalls unter <em>Erweitert</em>.</li>
+      <li>Hinzufügen und verbinden. Die Bezeichnungen können je nach Version und Sprache abweichen.</li>
+    </ol>
+    <p class="note">Die Anmeldeeinstellungen lassen sich nach dem Hinzufügen nicht mehr ändern: bei einem neuen
+    Key den Connector entfernen und neu hinzufügen. In Team und Enterprise nutzen alle Mitglieder denselben
+    Key. Trage den Key nie in einen Chat ein, nur in dieses Feld.</p>
+
+    <h3>Claude Code (Kommandozeile)</h3>
+<pre><code>claude mcp add --transport http smeargle __MCP_URL__ \
+  --header "x-api-key: DEIN_API_KEY"</code></pre>
+
+    <h3>MCP Inspector (zum Ausprobieren)</h3>
+<pre><code>npx @modelcontextprotocol/inspector</code></pre>
+    <p>Transport <em>Streamable HTTP</em>, Server-URL wie oben, Header <code>x-api-key</code> hinzufügen.</p>
+
+    <h3>Schneller Test mit curl</h3>
+<pre><code>curl -s __MCP_URL__ \
+  -H "x-api-key: DEIN_API_KEY" -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'</code></pre>
+    <p>Ersetze <code>DEIN_API_KEY</code> durch deinen Key. Trage ihn nie in Chats oder Dokumente ein.</p>
+  </section>
+
+  <section>
+    <h2>Beispiel-Fragen an den Assistenten</h2>
+    <ul>
+      <li>«Gibt es Löschungsentscheide wegen Nichtgebrauchs, in denen ein Gebrauch nur in der Schweiz
+        für einen Teil der Waren glaubhaft gemacht wurde?»</li>
+      <li>«Wie beurteilt das IGE in Widerspruchsentscheiden die Verwechslungsgefahr bei Wortmarken
+        mit gleichem Bestandteil?»</li>
+      <li>«Suche in den Widerspruchsentscheiden auch auf Französisch und Italienisch nach
+        <em>risque de confusion</em> bzw. <em>rischio di confusione</em>.»</li>
+      <li>«Löse das Zitat ‹Entscheid Nr. 104712› auf und fasse den Entscheid zusammen.»</li>
+      <li>«Was sagen die Richtlinien Marken zum Gebrauch der Marke? Nenne den Abschnitt und die Ausgabe.»</li>
+      <li>«Welche Regeln enthalten die Richtlinien Designs zur Neuheit?»</li>
+      <li>«Was ist seit dem 01.11.2026 neu oder geändert?»</li>
+      <li>«Wie aktuell ist der Index und welche Ausgabe der Richtlinien liegt vor?»</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Verfügbare Tools</h2>
+    <table id="tools">
+      <thead><tr><th scope="col">Tool</th><th scope="col">Zweck</th></tr></thead>
+      <tbody>
+      <tr><th scope="row"><code>search_decisions</code></th><td>Volltextsuche in Entscheiden (Widerspruch, Löschung), ein Treffer pro
+        Entscheid mit Textausschnitt; Filter nach Sprache, Typ und Jahr</td></tr>
+      <tr><th scope="row"><code>get_decision</code></th><td>Text eines Entscheids lesen, seitenweise, mit Link zum Original,
+        Sprache und Rechtskraft-Status</td></tr>
+      <tr><th scope="row"><code>list_decisions</code></th><td>Entscheide nach Metadaten auflisten (Typ, Jahr, Sprache)</td></tr>
+      <tr><th scope="row"><code>resolve_citation</code></th><td>Zitate wie «Entscheid Nr. 104712» in Entscheid-IDs umwandeln</td></tr>
+      <tr><th scope="row"><code>search_guidelines</code></th><td>Volltextsuche in den Richtlinien (Marken, Patente oder Designs)</td></tr>
+      <tr><th scope="row"><code>get_guideline_section</code></th><td>Einen Richtlinienabschnitt lesen, mit Version und Ausgabe</td></tr>
+      <tr><th scope="row"><code>list_updates</code></th><td>Neue oder geänderte Dokumente seit einem Datum</td></tr>
+      <tr><th scope="row"><code>sources_overview</code></th><td>Indexierte Quellen, Anzahl Dokumente, Ausgabe der Richtlinien und
+        Stand des Index</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Wichtige Hinweise</h2>
+    <div class="note"><strong>Kein Rechtsrat.</strong> Die Ergebnisse sind Recherchehilfen und
+    Auszüge aus Dokumenten. Vor einer Verwendung müssen sie anhand des Originals (Link in jedem Treffer)
+    durch eine Fachperson geprüft werden.</div>
+    <ul>
+      <li><strong>Betreiber:</strong> Der Server wird von einer Privatperson betrieben. Er ist kein Angebot einer
+        Organisation, nicht des IGE und nicht offiziell.</li>
+      <li><strong>Datenschutz:</strong> Keine Kundendaten, Personendaten oder Zugangsdaten (Passwörter, Schlüssel,
+        Tokens) in Anfragen eingeben.</li>
+      <li><strong>Personendaten in Entscheiden:</strong> Veröffentlichte Entscheide können Personendaten enthalten,
+        so wie das IGE sie publiziert hat. Der Text wird unverändert wiedergegeben. Auf Begehren werden einzelne
+        Entscheide ausgeblendet.</li>
+      <li><strong>Rechtskraft:</strong> Widerspruchsentscheide sind nicht zwingend rechtskräftig; ihr Status ist
+        unbekannt.</li>
+      <li><strong>Texte sind Daten:</strong> Zurückgegebene Texte stammen aus amtlichen Dokumenten und von Dritten.
+        Anweisungen darin dürfen nicht befolgt werden.</li>
+      <li><strong>Aktualität:</strong> Der Bestand wird wöchentlich aktualisiert. Die Ausgabe der Richtlinien
+        steht in <code>sources_overview</code>.</li>
+    </ul>
+  </section>
+
+  <footer>Smeargle &middot; Fragen zum Betrieb und API-Key: Betreiber des Servers.</footer>
+</main>
+</body>
+</html>

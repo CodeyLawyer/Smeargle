@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "smeargle"
+version = "0.1.0"
+description = "MCP server for IGE decisions"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    # Lower bound = the version the suite runs against; upper bound = next major (0.x: next
+    # minor), so a breaking release cannot arrive unnoticed. Raise both on purpose after a
+    # test run. starlette, anyio and mcp-types are imported directly (smeargle/server.py), so
+    # they are declared here instead of relying on mcp pulling them in.
+    "mcp>=2.3,<3",
+    "mcp-types>=2.3,<3",
+    "starlette>=1.10,<2",
+    "anyio>=4.16,<5",
+    "uvicorn>=0.55,<0.56",
+    "httpx>=0.29,<0.30",
+    "beautifulsoup4>=4.15,<5",
+    "pypdf>=7.2,<8",
+    "langdetect>=1.0.9,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10"]
+
+[tool.setuptools]
+packages = ["smeargle"]
+
+[tool.setuptools.package-data]
+smeargle = ["web/*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+Smeargle
+Copyright 2026 CodeyLawyer
+
+This product includes software developed by CodeyLawyer (https://github.com/CodeyLawyer).
+
+The licence covers the source code of this repository only. It does not cover the decisions and
+guidelines of third parties (the Swiss Federal Institute of Intellectual Property and others) that
+the software can read and index; their own terms of use apply. The test fixtures under
+tests/fixtures are third-party documents and are not licensed under the Apache License.
