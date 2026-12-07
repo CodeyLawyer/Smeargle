@@ -62,7 +62,7 @@ jobs:
       - name: Save images
         shell: bash  # bash runs with -eo pipefail, so a failing `docker save` fails the step
         run: docker save smeargle:latest smeargle-crawler:latest | gzip > smeargle-images.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: smeargle-images
           path: smeargle-images.tar.gz
